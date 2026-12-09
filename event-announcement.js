@@ -25,6 +25,7 @@
       <img class="event-announcement-logo" src="assets/maelstrom-logo.webp" alt="Maelstrom" draggable="false" />
       <p class="event-announcement-eyebrow" data-event-eyebrow></p>
       <h2 id="eventAnnouncementTitle" data-event-title></h2>
+      <div data-event-list hidden style="display: grid; gap: 0.75rem"></div>
       <p class="event-announcement-message" data-event-message></p>
       <img class="event-announcement-image" data-event-image alt="" loading="eager" decoding="async" hidden />
       <a class="event-announcement-link" data-event-link hidden></a>
@@ -38,7 +39,29 @@
 
   function render() {
     const content = localizedContent();
+    const list = dialog.querySelector("[data-event-list]");
+    const events = (content.events || []).filter((event) => Date.now() < Date.parse(event.until));
+    list.hidden = !events.length;
+    list.replaceChildren(...events.map((event) => {
+      const row = document.createElement("section");
+      const title = document.createElement("strong");
+      const details = document.createElement("div");
+      title.textContent = event.title;
+      details.textContent = event.text;
+      row.append(title, details);
+      for (const [href, label, until] of event.links) {
+        if (until && Date.now() >= Date.parse(until)) continue;
+        const link = document.createElement("a");
+        link.className = "event-announcement-link";
+        link.style.margin = "0.4rem";
+        link.href = href;
+        link.textContent = label;
+        row.append(link);
+      }
+      return row;
+    }));
     dialog.querySelector("[data-event-eyebrow]").textContent = content.eyebrow || "";
+    dialog.querySelector("[data-event-eyebrow]").hidden = !content.eyebrow;
     dialog.querySelector("[data-event-title]").textContent = content.title || "";
     dialog.querySelector("[data-event-message]").textContent = content.message || "";
     dialog.querySelector("[data-event-close]").setAttribute("aria-label", content.closeLabel || "Close event announcement");
