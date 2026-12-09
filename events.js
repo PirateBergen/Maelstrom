@@ -9,6 +9,12 @@ function getBergenCalendarDate() {
 
 function updatePastCalendarEvents() {
   const today = getBergenCalendarDate();
+  const currentMonth = today.slice(0, 7);
+
+  document.querySelectorAll(".calendar-month").forEach((section) => {
+    const month = section.querySelector("time[datetime]")?.dateTime.slice(0, 7);
+    if (month) section.hidden = month < currentMonth;
+  });
 
   document.querySelectorAll(".calendar-event").forEach((eventItem) => {
     const date = eventItem.querySelector("time")?.dateTime || "";
